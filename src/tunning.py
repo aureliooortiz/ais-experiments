@@ -92,11 +92,11 @@ def main():
 
     d_val = nn.kneighbors(X_val_norm)[0].ravel()
     print("PR-AUC real:", average_precision_score(y_val, d_val))
-        for t in [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5]:
-            p = (d_val > t).astype(int)
-            print(t, "prec=%.3f rec=%.3f alertas=%d" % (
-                precision_score(y_val, p, zero_division=0),
-                recall_score(y_val, p), p.sum()))
+    for t in [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5]:
+        p = (d_val > t).astype(int)
+        print(t, "prec=%.3f rec=%.3f alertas=%d" % (
+            precision_score(y_val, p, zero_division=0),
+            recall_score(y_val, p), p.sum()))
     '''		
     # ---------------------------------
     # Hiperparâmetros
