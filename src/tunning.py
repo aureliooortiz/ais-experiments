@@ -1,3 +1,4 @@
+import sys
 import time
 from itertools import product
 
@@ -8,6 +9,7 @@ from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
     matthews_corrcoef,
+    precision_recall_curve,
     precision_score,
     recall_score,
 )
@@ -25,34 +27,54 @@ CSV = "../csv/creditcard_40000.csv"
 SEED = 42
 
 # True: remove "Time" e aplica log1p em "Amount" (se existirem).
-# Deixe False para manter o mesmo pré-processamento do baseline já medido.
+# Deixe False para manter o mesmo pré-processamento dos resultados anteriores.
 PREPROCESSAR = False
 
-# Quantas features usar: None = todas; inteiro = as k mais discriminativas
-# (escolhidas só com o conjunto de treino "fit").
-K_FEATURES = [None, 10]
+# Quantas features usar: as k mais discriminativas (escolhidas só no conjunto "fit").
+K_FEATURES = [5, 8, 10]
 
-VALORES_N = [500, 1000, 2000]
+# --- default-NSA ---
+N_DEFAULT = [2000, 4000, 8000]
+# r = fator x p99 da distância legítimo->legítimo mais próximo.
+# Fator 1 repete a escala já testada; 3 e 6 verificam se r maior muda algo.
+FATORES_R_DEFAULT = [1, 3, 6]
 
-# O r é derivado da distância entre legítimos e seus vizinhos mais próximos:
-# percentis dessa distribuição (ver diagnóstico impresso no início).
-PERCENTIS_R = [50, 90, 99]
+# --- V-detector (detectores de raio variável) ---
+N_VDETECTOR = [500, 1000, 2000, 4000]
+# r_s (raio das amostras legítimas) = percentis da distância legítimo->legítimo
+PERCENTIS_RS = [50, 90, 99]
+# r = fator x p50. Fica abaixo de todos os r_s, como no exemplo da documentação.
+FATOR_R_VDETECTOR = 0.5
 
 # Uma configuração só "vale" se a precision chegar a este piso.
 # Entre as que valem, ganha o maior recall. Se nenhuma vale, ganha o maior MCC.
 PRECISION_MIN = 0.30
 
+# A busca para sozinha depois deste tempo e segue para o relatório final.
+# (O relatório final ainda treina de novo os melhores modelos, alguns minutos.)
+TEMPO_MAX_BUSCA_H = 5.0
+
+CHAVES_RNSA = [
+    "default-NSA/supervisionado",
+    "default-NSA/legitimo",
+    "V-detector/supervisionado",
+    "V-detector/legitimo",
+]
+
 
 # ====================================================
 # Funções auxiliares
 # ====================================================
+def fmt_tempo(segundos):
+    s = int(segundos)
+    return f"{s // 3600:02d}:{(s % 3600) // 60:02d}:{s % 60:02d}"
+
+
 def calcular_metricas(y_true, y_pred):
     return {
         "MCC": matthews_corrcoef(y_true, y_pred),
         "precision": precision_score(y_true, y_pred, zero_division=0),
         "recall": recall_score(y_true, y_pred, zero_division=0),
-        # Com predição binária isto NÃO é uma PR-AUC de verdade
-        "ap_binario": average_precision_score(y_true, y_pred),
         "confusion_matrix": confusion_matrix(y_true, y_pred),
     }
 
@@ -94,15 +116,44 @@ def distancias_ao_legitimo(X_fit_norm, y_fit, X_alvo_norm):
     return nn.kneighbors(X_alvo_norm)[0].ravel()
 
 
-def rnsa_supervisionado(N, r, X_fit, y_fit, X_alvo):
-    model = RNSA(N=N, r=r, seed=SEED)
-    model.fit(X_fit, y_fit, verbose=False)
-    return np.asarray(model.predict(X_alvo)).astype(int)
+def baseline_no_mesmo_ponto(y_true, scores, prec_alvo, rec_alvo):
+    """Na curva precision x recall do baseline:
+    - maior recall com precision >= prec_alvo
+    - maior precision com recall >= rec_alvo"""
+    prec, rec, _ = precision_recall_curve(y_true, scores)
+    ok_p = prec >= prec_alvo
+    ok_r = rec >= rec_alvo
+    rec_na_prec = rec[ok_p].max() if ok_p.any() else 0.0
+    prec_no_rec = prec[ok_r].max() if ok_r.any() else 0.0
+    return float(rec_na_prec), float(prec_no_rec)
 
 
-def rnsa_legitimo(N, r, X_fit, y_fit, X_alvo):
+def parametros(t):
+    s = f"k={t['k']}, N={t['N']}, r={t['r']:.4f}"
+    if t["r_s"] is not None:
+        s += f", r_s={t['r_s']:.4f}"
+    return s
+
+
+def rotulo(t):
+    s = f"{t['alg']:<10s} {t['modo']:<14s} k={t['k']:<2d} N={t['N']:<5d} r={t['r']:.4f}"
+    if t["r_s"] is not None:
+        s += f" r_s={t['r_s']:.4f}"
+    return s
+
+
+def executar(t, X_fit, y_fit, X_alvo):
+    """Treina o RNSA da tarefa t e devolve as predições (0 legítima, 1 fraude)."""
+    kwargs = dict(N=t["N"], r=t["r"], seed=SEED)
+    if t["alg"] == "V-detector":
+        kwargs.update(algorithm="V-detector", r_s=t["r_s"])
+    model = RNSA(**kwargs)
+
+    if t["modo"] == "supervisionado":
+        model.fit(X_fit, y_fit, verbose=False)
+        return np.asarray(model.predict(X_alvo)).astype(int)
+
     X_legit = X_fit[y_fit == 0]
-    model = RNSA(N=N, r=r, seed=SEED)
     model.fit(
         X=X_legit,
         y=np.array(["self"] * len(X_legit)),
@@ -112,17 +163,9 @@ def rnsa_legitimo(N, r, X_fit, y_fit, X_alvo):
     return np.where(pred == "non-self", 1, 0)
 
 
-MODOS = {
-    "supervisionado": rnsa_supervisionado,
-    "legitimo": rnsa_legitimo,
-}
-
-
 def imprimir_resultado(titulo, m):
-    print(f"\n{titulo}")
-    print(f"  MCC: {m['MCC']:.4f}")
-    print(f"  Precision: {m['precision']:.4f}")
-    print(f"  Recall: {m['recall']:.4f}")
+    print(f"  {titulo}: MCC={m['MCC']:.4f} precision={m['precision']:.4f} "
+          f"recall={m['recall']:.4f}")
     print("  Confusion Matrix:")
     print(m["confusion_matrix"])
 
@@ -131,6 +174,9 @@ def imprimir_resultado(titulo, m):
 # Programa principal
 # ====================================================
 def main():
+    sys.stdout.reconfigure(line_buffering=True)  # log aparece em tempo real
+    t_inicio = time.time()
+
     # ----------------------------------------
     # Lê CSV e separa X e y por colunas
     # ----------------------------------------
@@ -162,105 +208,160 @@ def main():
         "É a precision do modelo 'tudo é fraude'."
     )
 
-    melhores = {
-        "baseline": novo_melhor(),
-        "supervisionado": novo_melhor(),
-        "legitimo": novo_melhor(),
-    }
+    melhores = {"baseline": novo_melhor()}
+    for nome in CHAVES_RNSA:
+        melhores[nome] = novo_melhor()
     cache = {}
+    tarefas = []
 
+    # ----------------------------------------
+    # Preparação por k: dados, baseline e fila de tarefas
+    # ----------------------------------------
     for k in K_FEATURES:
         X_fit_norm, (X_val_norm, X_test_norm), cols = preparar(
             X_fit, y_fit, [X_val, X_test], k
         )
-        cache[k] = (X_fit_norm, X_val_norm, X_test_norm)
-
-        print("\n" + "=" * 64)
-        print(f"FEATURES: {len(cols)} ({'todas' if k is None else 'top ' + str(k)})")
-        if k is not None:
-            print("  usadas:", cols)
-
-        # ----------------------------------------
-        # Baseline: distância ao legítimo mais próximo
-        # ----------------------------------------
         d_val = distancias_ao_legitimo(X_fit_norm, y_fit, X_val_norm)
+        d_test = distancias_ao_legitimo(X_fit_norm, y_fit, X_test_norm)
+        cache[k] = {"Xf": X_fit_norm, "Xv": X_val_norm, "Xt": X_test_norm,
+                    "dv": d_val, "dt": d_test}
+
         d_leg = d_val[y_val == 0]
         d_fra = d_val[y_val == 1]
-        print("  distância legítimo p50/p90/p99:", np.round(np.percentile(d_leg, [50, 90, 99]), 3))
-        print("  distância fraude   p10/p50/p90:", np.round(np.percentile(d_fra, [10, 50, 90]), 3))
+        p_leg = np.percentile(d_leg, [50, 90, 99])
+
+        print("\n" + "=" * 70)
+        print(f"FEATURES: {len(cols)} (top {k})")
+        print("  usadas:", cols)
+        print("  distância legítimo p50/p90/p99:", np.round(p_leg, 4))
+        print("  distância fraude   p10/p50/p90:", np.round(np.percentile(d_fra, [10, 50, 90]), 4))
 
         pr_real = average_precision_score(y_val, d_val)
         local = novo_melhor()
-        for t in np.unique(np.percentile(d_val, np.arange(80, 100, 0.25))):
-            m = calcular_metricas(y_val, (d_val > t).astype(int))
-            atualizar_melhor(local, {"k": k, "limiar": float(t), "pr_auc_real": pr_real}, m)
+        for lim in np.unique(np.percentile(d_val, np.arange(80, 100, 0.25))):
+            m = calcular_metricas(y_val, (d_val > lim).astype(int))
+            atualizar_melhor(local, {"k": k, "limiar": float(lim), "pr_auc_real": pr_real}, m)
         print(
-            f"  BASELINE: PR-AUC real={pr_real:.4f} | melhor limiar={local['limiar']:.3f} "
+            f"  BASELINE: PR-AUC real={pr_real:.4f} | melhor limiar={local['limiar']:.4f} "
             f"-> precision={local['precision']:.3f} recall={local['recall']:.3f} "
             f"MCC={local['MCC']:.3f}"
         )
         if local["chave"] > melhores["baseline"]["chave"]:
             melhores["baseline"] = local
 
-        # ----------------------------------------
-        # Busca de hiperparâmetros do RNSA
-        # ----------------------------------------
-        valores_r = sorted({round(float(v), 3) for v in np.percentile(d_leg, PERCENTIS_R)})
-        print(f"  r testados: {valores_r} | N testados: {VALORES_N}\n")
+        # Fila: default-NSA
+        r_default = sorted({round(float(p_leg[2] * f), 4) for f in FATORES_R_DEFAULT})
+        for N, r in product(N_DEFAULT, r_default):
+            for modo in ("supervisionado", "legitimo"):
+                tarefas.append({"alg": "default-NSA", "modo": modo, "k": k,
+                                "N": N, "r": r, "r_s": None})
 
-        for N, r in product(VALORES_N, valores_r):
-            for nome, func in MODOS.items():
-                t0 = time.time()
-                try:
-                    pred = func(N, r, X_fit_norm, y_fit, X_val_norm)
-                except Exception as e:
-                    print(f"  {nome:15s} N={N:<5d} r={r:.3f} | ERRO {type(e).__name__}: {e}")
-                    continue
+        # Fila: V-detector
+        r_vdet = round(float(p_leg[0] * FATOR_R_VDETECTOR), 4)
+        valores_rs = sorted({round(float(v), 4) for v in np.percentile(d_leg, PERCENTIS_RS)})
+        for N, r_s in product(N_VDETECTOR, valores_rs):
+            for modo in ("supervisionado", "legitimo"):
+                tarefas.append({"alg": "V-detector", "modo": modo, "k": k,
+                                "N": N, "r": r_vdet, "r_s": r_s})
+        print(f"  default-NSA: r={r_default} | V-detector: r={r_vdet}, r_s={valores_rs}")
 
-                m = calcular_metricas(y_val, pred)
-                atualizar_melhor(melhores[nome], {"k": k, "N": N, "r": r}, m)
-                print(
-                    f"  {nome:15s} N={N:<5d} r={r:.3f} | MCC={m['MCC']:.3f} "
-                    f"prec={m['precision']:.3f} rec={m['recall']:.3f} "
-                    f"alertas={int(pred.sum())} ({time.time() - t0:.0f}s)"
-                )
+    # Menor N primeiro: os resultados baratos aparecem logo, e se o limite de
+    # tempo estourar, só os ajustes mais caros ficam de fora.
+    tarefas.sort(key=lambda t: t["N"])
+    total = len(tarefas)
+    print("\n" + "=" * 70)
+    print(f"BUSCA: {total} ajustes na fila (ordenados por N crescente). "
+          f"Limite de {TEMPO_MAX_BUSCA_H} h.")
+    print("Formato: [n/total | tempo acumulado] configuração | métricas (tempo do ajuste)\n")
 
-    # ====================================================
-    # Melhores configurações (validação) + avaliação final no teste
-    # ====================================================
-    print("\n" + "=" * 64)
-    print(f"MELHORES CONFIGURAÇÕES (recall com precision >= {PRECISION_MIN}; senão MCC)")
-    print("O teste é avaliado uma única vez, com o modelo treinado só no fit.")
-    print("=" * 64)
+    for i, t in enumerate(tarefas, 1):
+        decorrido = time.time() - t_inicio
+        if decorrido > TEMPO_MAX_BUSCA_H * 3600:
+            print(f"\n*** Limite de tempo atingido. Busca encerrada com {i - 1} de {total} "
+                  "ajustes; seguindo para o relatório final. ***")
+            break
 
-    for nome, b in melhores.items():
-        if "k" not in b:
-            print(f"\n[{nome}] nenhuma configuração executou com sucesso.")
+        c = cache[t["k"]]
+        t0 = time.time()
+        prefixo = f"[{i}/{total} | {fmt_tempo(decorrido)}] {rotulo(t)}"
+        try:
+            pred = executar(t, c["Xf"], y_fit, c["Xv"])
+        except Exception as e:
+            print(f"{prefixo} | ERRO {type(e).__name__}: {e}")
             continue
 
-        X_fit_norm, X_val_norm, X_test_norm = cache[b["k"]]
-        atingiu_piso = b["chave"][0] == 1
+        m = calcular_metricas(y_val, pred)
+        atualizar_melhor(melhores[f"{t['alg']}/{t['modo']}"], t, m)
+        print(
+            f"{prefixo} | MCC={m['MCC']:.3f} prec={m['precision']:.3f} "
+            f"rec={m['recall']:.3f} alertas={int(pred.sum())} ({time.time() - t0:.0f}s)"
+        )
 
+    t_busca = time.time() - t_inicio
+
+    # ====================================================
+    # Melhores configurações + avaliação final no teste
+    # ====================================================
+    print("\n" + "=" * 70)
+    print(f"MELHORES CONFIGURAÇÕES (recall com precision >= {PRECISION_MIN}; senão MCC)")
+    print("O teste é avaliado uma única vez, com o modelo treinado só no fit.")
+    print("=" * 70)
+
+    resumo = []
+    for nome, b in melhores.items():
+        if "k" not in b:
+            print(f"\n##### {nome}: nenhuma configuração executou com sucesso.")
+            continue
+
+        c = cache[b["k"]]
         if nome == "baseline":
-            desc = f"k={b['k']}, limiar={b['limiar']:.3f}"
-            d_test = distancias_ao_legitimo(X_fit_norm, y_fit, X_test_norm)
-            pred_test = (d_test > b["limiar"]).astype(int)
-            extra = (
-                f"PR-AUC real: validação={b['pr_auc_real']:.4f} | "
-                f"teste={average_precision_score(y_test, d_test):.4f}"
-            )
+            desc = f"k={b['k']}, limiar={b['limiar']:.4f}"
+            pred_test = (c["dt"] > b["limiar"]).astype(int)
         else:
-            desc = f"k={b['k']}, N={b['N']}, r={b['r']}"
-            pred_test = MODOS[nome](b["N"], b["r"], X_fit_norm, y_fit, X_test_norm)
-            extra = None
+            desc = parametros(b)
+            t0 = time.time()
+            pred_test = executar(b, c["Xf"], y_fit, c["Xt"])
+            desc += f" (reavaliação em {time.time() - t0:.0f}s)"
+
+        mt = calcular_metricas(y_test, pred_test)
 
         print(f"\n##### {nome}: {desc}")
-        if not atingiu_piso:
+        if b["chave"][0] == 0:
             print(f"  (nenhuma configuração atingiu precision >= {PRECISION_MIN})")
-        if extra:
-            print("  " + extra)
         imprimir_resultado("VALIDAÇÃO", b)
-        imprimir_resultado("TESTE", calcular_metricas(y_test, pred_test))
+        imprimir_resultado("TESTE", mt)
+
+        linha = {"nome": nome, "k": b["k"], "m": mt, "rec_base": None}
+        if nome == "baseline":
+            print(f"  PR-AUC real: validação={b['pr_auc_real']:.4f} | "
+                  f"teste={average_precision_score(y_test, c['dt']):.4f}")
+        elif mt["recall"] > 0:
+            # Comparação justa: o que o baseline (mesmas features) alcança no
+            # mesmo nível de precision / de recall que este RNSA?
+            rb, pb = baseline_no_mesmo_ponto(y_test, c["dt"], mt["precision"], mt["recall"])
+            linha["rec_base"] = rb
+            print(f"  BASELINE no mesmo ponto (curva do teste, k={b['k']}):")
+            print(f"    com precision >= {mt['precision']:.3f}: recall {rb:.3f} "
+                  f"(RNSA: {mt['recall']:.3f})")
+            print(f"    com recall >= {mt['recall']:.3f}: precision {pb:.3f} "
+                  f"(RNSA: {mt['precision']:.3f})")
+            print("    (o baseline escolhe o ponto olhando o teste, então é levemente favorável a ele)")
+        resumo.append(linha)
+
+    # ----------------------------------------
+    # Resumo e tempo
+    # ----------------------------------------
+    print("\n" + "=" * 70)
+    print("RESUMO (teste)")
+    print("=" * 70)
+    print(f"{'método':<28s} {'k':>3s} {'prec':>6s} {'rec':>6s} {'MCC':>6s}  recall do baseline na mesma prec")
+    for r in resumo:
+        m = r["m"]
+        rb = "-" if r["rec_base"] is None else f"{r['rec_base']:.3f}"
+        print(f"{r['nome']:<28s} {r['k']:>3d} {m['precision']:>6.3f} {m['recall']:>6.3f} "
+              f"{m['MCC']:>6.3f}  {rb}")
+
+    print(f"\nTempo da busca: {fmt_tempo(t_busca)} | tempo total: {fmt_tempo(time.time() - t_inicio)}")
 
 
 if __name__ == "__main__":
