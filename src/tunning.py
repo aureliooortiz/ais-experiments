@@ -1,10 +1,10 @@
 # Tratamento de dados
 import pandas as pd
 import numpy as np
-from itertools import product 
+from itertools import product
 from sklearn.model_selection import train_test_split
 
-# Seleção negativa 
+# Seleção negativa
 from aisp.nsa import RNSA
 
 # Pré-processamento
@@ -12,128 +12,135 @@ from sklearn.preprocessing import MinMaxScaler
 
 # Métricas
 from sklearn.metrics import (
-    classification_report,
     confusion_matrix,
     matthews_corrcoef,
-    average_precision_score
+    average_precision_score,
+    precision_score,
+    recall_score,
 )
 
-def avaliar(y_test, y_pred):
-    print(confusion_matrix(y_test, y_pred))
-    print(classification_report(
-          y_test,
-          y_pred,
-          zero_division=0
-    ))
-    print("MCC:", matthews_corrcoef(y_test, y_pred))
-    print("PR-AUC:", average_precision_score(
-          y_test,
-          (y_pred == 1).astype(int)
-    ))  
+
+def calcular_metricas(y_true, y_pred):
+    return {
+        "MCC": matthews_corrcoef(y_true, y_pred),
+        "precision": precision_score(y_true, y_pred, zero_division=0),
+        "recall": recall_score(y_true, y_pred, zero_division=0),
+        "pr_auc": average_precision_score(y_true, y_pred),
+        "confusion_matrix": confusion_matrix(y_true, y_pred),
+    }
+
+
+def imprimir_metricas(nome, m):
+    print(f"{nome} - MCC: {m['MCC']:.4f}")
+    print(f"{nome} - precision: {m['precision']:.4f}")
+    print(f"{nome} - recall: {m['recall']:.4f}")
+    print(f"{nome} - pr_auc: {m['pr_auc']:.4f}")
+    print(f"{nome} - cm:\n{m['confusion_matrix']}")
+
+
+def atualizar_melhor(melhor, N, r, m):
+    # Guarda a combinação com maior MCC
+    if m["MCC"] > melhor["MCC"]:
+        melhor.update(N=N, r=r, **m)
+
 
 def main():
     # ----------------------------------------
     # Lê CSV e separa X e y por colunas
     # ----------------------------------------
     df = pd.read_csv("../csv/creditcard_40000.csv")
-    
+
     X = df.drop(columns=["Class"])
-    y = df["Class"] # 0 legitima, 1 fraude
-    
+    y = df["Class"]  # 0 legitima, 1 fraude
+
     # --------------------------------
     # Separa os dados em teste e treino
     # --------------------------------
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)   
-    
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.4, random_state=42, stratify=y
+    )
+
     # -------------------------------------
     # Separa o treino para validação
     # -------------------------------------
-    X_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42, stratify=y_train)
-    
+    X_fit, X_val, y_fit, y_val = train_test_split(
+        X_train, y_train, test_size=0.25, random_state=42, stratify=y_train
+    )
+
     # ----------------------------------
     # Normalização para Validação
-    # ------------------------------------
+    # ----------------------------------
     scaler = MinMaxScaler(clip=True)
 
     X_fit_norm = scaler.fit_transform(X_fit)
     X_val_norm = scaler.transform(X_val)
-    
+
     y_fit = np.asarray(y_fit)
     y_val = np.asarray(y_val)
+
+    # Só os dados legítimos, para o RNSA de classe única
+    X_fit_legit = X_fit_norm[y_fit == 0]
 
     # ---------------------------------
     # Hiperparâmetros
     # ----------------------------------
     valores_N = [100, 300, 500]
     valores_r = [0.01, 0.02, 0.05]
-    
-    combinacoes = list(product(valores_N, valores_r))
-    
+
     melhores = {
         "supervisionado": {"MCC": -np.inf},
-        "legitimo": {"MCC": -np.inf}
+        "legitimo": {"MCC": -np.inf},
     }
-    
+
     # ====================================================
     # Busca de Hiperparâmetros
     # ====================================================
-    for N, r in combinacoes:
+    for N, r in product(valores_N, valores_r):
         print(f"\nTestando N={N}, r={r}")
-        
+
         # -----------------------------------
         # RNSA supervisionado
         # -----------------------------------
         model = RNSA(N=N, r=r, seed=42)
-        
         model.fit(X_fit_norm, y_fit, verbose=False)
-        
-        pred = model.predict(X_val_norm)
-        
-        mcc = matthews_corrcoef(y_val, pred)
-        
-        print(f"Supervisionado - MCC: {mcc:.4f}")
-        
-        if mcc > melhores["supervisionado"]["MCC"]:
-            melhores["supervisionado"] = {
-                "N": N,
-                "r": r,
-                "MCC": mcc
-            }
+        pred = np.asarray(model.predict(X_val_norm)).astype(int)
+
+        m = calcular_metricas(y_val, pred)
+        imprimir_metricas("Supervisionado", m)
+        atualizar_melhor(melhores["supervisionado"], N, r, m)
+
         # ----------------------------------
         # RNSA legitimo
         # ----------------------------------
-        X_fit_legit = X_fit_norm[y_fit == 0]
-        
         model = RNSA(N=N, r=r, seed=42)
-        
         model.fit(
             X=X_fit_legit,
             y=np.array(["self"] * len(X_fit_legit)),
-            verbose=False
+            verbose=False,
         )
         pred = model.predict(X_val_norm)
-        
-        pred = np.where(pred == "non-self", 1, 0)
-        
-        mcc = matthews_corrcoef(y_val, pred)
-        
-        print(f"Legitimo - MCC: {mcc:.4f}")
-        
-        if mcc > melhores["legitimo"]["MCC"]:
-            melhores["legitimo"] = {
-                "N": N,
-                "r": r,
-                "MCC": mcc
-            }
+        pred = np.where(np.asarray(pred) == "non-self", 1, 0)
+
+        m = calcular_metricas(y_val, pred)
+        imprimir_metricas("Legitimo", m)
+        atualizar_melhor(melhores["legitimo"], N, r, m)
+
     # -------------------------------------
     # Melhores Hiperparâmetros
-    # ---------------------------------------
+    # -------------------------------------
     print("\n====================================")
-    print("MELHORES HIPERPARÂMETROS")
+    print("MELHORES HIPERPARÂMETROS (por MCC)")
     print("====================================")
 
-    print("Supervisionado:", melhores["supervisionado"])
-    print("Somente legítimas:", melhores["legitimo"])
-                
+    for nome, b in melhores.items():
+        print(f"\n[{nome}] N={b['N']}, r={b['r']}")
+        print(f"MCC: {b['MCC']:.4f}")
+        print(f"PR-AUC: {b['pr_auc']:.4f}")
+        print(f"Precision: {b['precision']:.4f}")
+        print(f"Recall: {b['recall']:.4f}")
+        print("Confusion Matrix:")
+        print(b["confusion_matrix"])
+
+
 if __name__ == "__main__":
-    main()  
+    main()
