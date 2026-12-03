@@ -1,0 +1,242 @@
+nohup: ignoring input
+Features: 30 | PREPROCESSAR=False
+Prevalência de fraude na validação: 0.0123 (74 de 6000). É a precision do modelo 'tudo é fraude'.
+
+======================================================================
+FEATURES: 5 (top 5)
+  usadas: ['V10', 'V12', 'V14', 'V16', 'V17']
+  distância legítimo p50/p90/p99: [0.0079 0.0171 0.0433]
+  distância fraude   p10/p50/p90: [0.0241 0.1527 0.2719]
+  BASELINE: PR-AUC real=0.8552 | melhor limiar=0.0291 -> precision=0.310 recall=0.878 MCC=0.513
+  default-NSA: r=[0.0433, 0.1299, 0.2597] | V-detector: r=0.004, r_s=[0.0079, 0.0171, 0.0433]
+
+======================================================================
+FEATURES: 8 (top 8)
+  usadas: ['V3', 'V7', 'V10', 'V11', 'V12', 'V14', 'V16', 'V17']
+  distância legítimo p50/p90/p99: [0.0174 0.0353 0.0726]
+  distância fraude   p10/p50/p90: [0.0493 0.2359 0.3371]
+  BASELINE: PR-AUC real=0.8542 | melhor limiar=0.0569 -> precision=0.310 recall=0.878 MCC=0.513
+  default-NSA: r=[0.0726, 0.2177, 0.4354] | V-detector: r=0.0087, r_s=[0.0174, 0.0353, 0.0726]
+
+======================================================================
+FEATURES: 10 (top 10)
+  usadas: ['V3', 'V4', 'V7', 'V10', 'V11', 'V12', 'V14', 'V16', 'V17', 'V18']
+  distância legítimo p50/p90/p99: [0.0251 0.0528 0.1028]
+  distância fraude   p10/p50/p90: [0.0802 0.2744 0.4234]
+  BASELINE: PR-AUC real=0.8447 | melhor limiar=0.0813 -> precision=0.314 recall=0.892 MCC=0.521
+  default-NSA: r=[0.1028, 0.3083, 0.6167] | V-detector: r=0.0126, r_s=[0.0251, 0.0528, 0.1028]
+
+======================================================================
+BUSCA: 126 ajustes na fila (ordenados por N crescente). Limite de 5.0 h.
+Formato: [n/total | tempo acumulado] configuração | métricas (tempo do ajuste)
+
+[1/126 | 00:00:05] V-detector supervisionado k=5  N=500   r=0.0040 r_s=0.0079 | MCC=-0.003 prec=0.012 rec=0.554 alertas=3411 (10s)
+[2/126 | 00:00:15] V-detector legitimo       k=5  N=500   r=0.0040 r_s=0.0079 | MCC=0.844 prec=0.840 rec=0.851 alertas=75 (6s)
+[3/126 | 00:00:21] V-detector supervisionado k=5  N=500   r=0.0040 r_s=0.0171 | MCC=-0.009 prec=0.012 rec=0.649 alertas=4110 (10s)
+[4/126 | 00:00:31] V-detector legitimo       k=5  N=500   r=0.0040 r_s=0.0171 | MCC=0.868 prec=0.887 rec=0.851 alertas=71 (7s)
+[5/126 | 00:00:38] V-detector supervisionado k=5  N=500   r=0.0040 r_s=0.0433 | MCC=0.008 prec=0.013 rec=0.851 alertas=4934 (11s)
+[6/126 | 00:00:49] V-detector legitimo       k=5  N=500   r=0.0040 r_s=0.0433 | MCC=0.877 prec=0.952 rec=0.811 alertas=63 (7s)
+[7/126 | 00:00:55] V-detector supervisionado k=8  N=500   r=0.0087 r_s=0.0174 | MCC=0.604 prec=0.597 rec=0.622 alertas=77 (11s)
+[8/126 | 00:01:06] V-detector legitimo       k=8  N=500   r=0.0087 r_s=0.0174 | MCC=0.852 prec=0.884 rec=0.824 alertas=69 (7s)
+[9/126 | 00:01:12] V-detector supervisionado k=8  N=500   r=0.0087 r_s=0.0353 | MCC=0.646 prec=0.614 rec=0.689 alertas=83 (11s)
+[10/126 | 00:01:23] V-detector legitimo       k=8  N=500   r=0.0087 r_s=0.0353 | MCC=0.840 prec=0.919 rec=0.770 alertas=62 (7s)
+[11/126 | 00:01:30] V-detector supervisionado k=8  N=500   r=0.0087 r_s=0.0726 | MCC=0.594 prec=0.566 rec=0.635 alertas=83 (11s)
+[12/126 | 00:01:40] V-detector legitimo       k=8  N=500   r=0.0087 r_s=0.0726 | MCC=0.787 prec=0.979 rec=0.635 alertas=48 (7s)
+[13/126 | 00:01:47] V-detector supervisionado k=10 N=500   r=0.0126 r_s=0.0251 | MCC=0.821 prec=0.963 rec=0.703 alertas=54 (11s)
+[14/126 | 00:01:57] V-detector legitimo       k=10 N=500   r=0.0126 r_s=0.0251 | MCC=0.846 prec=0.871 rec=0.824 alertas=70 (7s)
+[15/126 | 00:02:04] V-detector supervisionado k=10 N=500   r=0.0126 r_s=0.0528 | MCC=0.884 prec=0.983 rec=0.797 alertas=60 (11s)
+[16/126 | 00:02:15] V-detector legitimo       k=10 N=500   r=0.0126 r_s=0.0528 | MCC=0.877 prec=0.967 rec=0.797 alertas=61 (7s)
+[17/126 | 00:02:22] V-detector supervisionado k=10 N=500   r=0.0126 r_s=0.1028 | MCC=0.804 prec=0.980 rec=0.662 alertas=50 (11s)
+[18/126 | 00:02:32] V-detector legitimo       k=10 N=500   r=0.0126 r_s=0.1028 | MCC=0.787 prec=0.979 rec=0.635 alertas=48 (7s)
+[19/126 | 00:02:39] V-detector supervisionado k=5  N=1000  r=0.0040 r_s=0.0079 | MCC=0.015 prec=0.014 rec=0.554 alertas=2930 (19s)
+[20/126 | 00:02:58] V-detector legitimo       k=5  N=1000  r=0.0040 r_s=0.0079 | MCC=0.811 prec=0.778 rec=0.851 alertas=81 (13s)
+[21/126 | 00:03:11] V-detector supervisionado k=5  N=1000  r=0.0040 r_s=0.0171 | MCC=-0.013 prec=0.011 rec=0.676 alertas=4368 (20s)
+[22/126 | 00:03:31] V-detector legitimo       k=5  N=1000  r=0.0040 r_s=0.0171 | MCC=0.844 prec=0.840 rec=0.851 alertas=75 (13s)
+[23/126 | 00:03:44] V-detector supervisionado k=5  N=1000  r=0.0040 r_s=0.0433 | MCC=-0.036 prec=0.011 rec=0.878 alertas=5693 (21s)
+[24/126 | 00:04:05] V-detector legitimo       k=5  N=1000  r=0.0040 r_s=0.0433 | MCC=0.877 prec=0.952 rec=0.811 alertas=63 (13s)
+[25/126 | 00:04:18] V-detector supervisionado k=8  N=1000  r=0.0087 r_s=0.0174 | MCC=0.795 prec=0.980 rec=0.649 alertas=49 (21s)
+[26/126 | 00:04:40] V-detector legitimo       k=8  N=1000  r=0.0087 r_s=0.0174 | MCC=0.848 prec=0.861 rec=0.838 alertas=72 (13s)
+[27/126 | 00:04:53] V-detector supervisionado k=8  N=1000  r=0.0087 r_s=0.0353 | MCC=0.820 prec=0.981 rec=0.689 alertas=52 (21s)
+[28/126 | 00:05:14] V-detector legitimo       k=8  N=1000  r=0.0087 r_s=0.0353 | MCC=0.849 prec=0.908 rec=0.797 alertas=65 (13s)
+[29/126 | 00:05:27] V-detector supervisionado k=8  N=1000  r=0.0087 r_s=0.0726 | MCC=0.820 prec=0.981 rec=0.689 alertas=52 (21s)
+[30/126 | 00:05:48] V-detector legitimo       k=8  N=1000  r=0.0087 r_s=0.0726 | MCC=0.796 prec=0.943 rec=0.676 alertas=53 (13s)
+[31/126 | 00:06:01] V-detector supervisionado k=10 N=1000  r=0.0126 r_s=0.0251 | MCC=0.760 prec=0.978 rec=0.595 alertas=45 (20s)
+[32/126 | 00:06:21] V-detector legitimo       k=10 N=1000  r=0.0126 r_s=0.0251 | MCC=0.834 prec=0.847 rec=0.824 alertas=72 (14s)
+[33/126 | 00:06:34] V-detector supervisionado k=10 N=1000  r=0.0126 r_s=0.0528 | MCC=0.892 prec=0.984 rec=0.811 alertas=61 (21s)
+[34/126 | 00:06:55] V-detector legitimo       k=10 N=1000  r=0.0126 r_s=0.0528 | MCC=0.877 prec=0.952 rec=0.811 alertas=63 (13s)
+[35/126 | 00:07:08] V-detector supervisionado k=10 N=1000  r=0.0126 r_s=0.1028 | MCC=0.845 prec=0.982 rec=0.730 alertas=55 (21s)
+[36/126 | 00:07:30] V-detector legitimo       k=10 N=1000  r=0.0126 r_s=0.1028 | MCC=0.821 prec=0.963 rec=0.703 alertas=54 (13s)
+[37/126 | 00:07:43] default-NSA supervisionado k=5  N=2000  r=0.0433 | MCC=0.751 prec=1.000 rec=0.568 alertas=42 (41s)
+[38/126 | 00:08:24] default-NSA legitimo       k=5  N=2000  r=0.0433 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (26s)
+[39/126 | 00:08:50] default-NSA supervisionado k=5  N=2000  r=0.1299 | MCC=0.820 prec=0.981 rec=0.689 alertas=52 (41s)
+[40/126 | 00:09:31] default-NSA legitimo       k=5  N=2000  r=0.1299 | MCC=0.580 prec=0.931 rec=0.365 alertas=29 (26s)
+[41/126 | 00:09:57] default-NSA supervisionado k=5  N=2000  r=0.2597 | MCC=0.892 prec=0.984 rec=0.811 alertas=61 (40s)
+[42/126 | 00:10:37] default-NSA legitimo       k=5  N=2000  r=0.2597 | MCC=0.842 prec=0.894 rec=0.797 alertas=66 (26s)
+[43/126 | 00:11:02] V-detector supervisionado k=5  N=2000  r=0.0040 r_s=0.0079 | MCC=0.837 prec=0.981 rec=0.716 alertas=54 (35s)
+[44/126 | 00:11:37] V-detector legitimo       k=5  N=2000  r=0.0040 r_s=0.0079 | MCC=0.778 prec=0.716 rec=0.851 alertas=88 (26s)
+[45/126 | 00:12:03] V-detector supervisionado k=5  N=2000  r=0.0040 r_s=0.0171 | MCC=0.876 prec=1.000 rec=0.770 alertas=57 (37s)
+[46/126 | 00:12:40] V-detector legitimo       k=5  N=2000  r=0.0040 r_s=0.0171 | MCC=0.822 prec=0.797 rec=0.851 alertas=79 (26s)
+[47/126 | 00:13:06] V-detector supervisionado k=5  N=2000  r=0.0040 r_s=0.0433 | MCC=0.892 prec=1.000 rec=0.797 alertas=59 (41s)
+[48/126 | 00:13:47] V-detector legitimo       k=5  N=2000  r=0.0040 r_s=0.0433 | MCC=0.871 prec=0.924 rec=0.824 alertas=66 (26s)
+[49/126 | 00:14:13] default-NSA supervisionado k=8  N=2000  r=0.0726 | MCC=0.283 prec=1.000 rec=0.081 alertas=6 (42s)
+[50/126 | 00:14:55] default-NSA legitimo       k=8  N=2000  r=0.0726 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+[51/126 | 00:15:22] default-NSA supervisionado k=8  N=2000  r=0.2177 | MCC=0.283 prec=1.000 rec=0.081 alertas=6 (42s)
+[52/126 | 00:16:04] default-NSA legitimo       k=8  N=2000  r=0.2177 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (26s)
+[53/126 | 00:16:30] default-NSA supervisionado k=8  N=2000  r=0.4354 | MCC=0.876 prec=0.983 rec=0.784 alertas=59 (41s)
+[54/126 | 00:17:11] default-NSA legitimo       k=8  N=2000  r=0.4354 | MCC=0.892 prec=0.984 rec=0.811 alertas=61 (26s)
+[55/126 | 00:17:37] V-detector supervisionado k=8  N=2000  r=0.0087 r_s=0.0174 | MCC=0.655 prec=1.000 rec=0.432 alertas=32 (39s)
+[56/126 | 00:18:16] V-detector legitimo       k=8  N=2000  r=0.0087 r_s=0.0174 | MCC=0.822 prec=0.797 rec=0.851 alertas=79 (26s)
+[57/126 | 00:18:42] V-detector supervisionado k=8  N=2000  r=0.0087 r_s=0.0353 | MCC=0.795 prec=0.980 rec=0.649 alertas=49 (40s)
+[58/126 | 00:19:22] V-detector legitimo       k=8  N=2000  r=0.0087 r_s=0.0353 | MCC=0.852 prec=0.884 rec=0.824 alertas=69 (27s)
+[59/126 | 00:19:49] V-detector supervisionado k=8  N=2000  r=0.0087 r_s=0.0726 | MCC=0.804 prec=0.962 rec=0.676 alertas=52 (43s)
+[60/126 | 00:20:31] V-detector legitimo       k=8  N=2000  r=0.0087 r_s=0.0726 | MCC=0.813 prec=0.945 rec=0.703 alertas=55 (26s)
+[61/126 | 00:20:57] default-NSA supervisionado k=10 N=2000  r=0.1028 | MCC=0.512 prec=0.730 rec=0.365 alertas=37 (43s)
+[62/126 | 00:21:40] default-NSA legitimo       k=10 N=2000  r=0.1028 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+[63/126 | 00:22:07] default-NSA supervisionado k=10 N=2000  r=0.3083 | MCC=0.524 prec=0.857 rec=0.324 alertas=28 (43s)
+[64/126 | 00:22:50] default-NSA legitimo       k=10 N=2000  r=0.3083 | MCC=0.163 prec=1.000 rec=0.027 alertas=2 (27s)
+[65/126 | 00:23:17] default-NSA supervisionado k=10 N=2000  r=0.6167 | MCC=0.676 prec=0.520 rec=0.892 alertas=127 (42s)
+[66/126 | 00:24:00] default-NSA legitimo       k=10 N=2000  r=0.6167 | MCC=0.870 prec=0.938 rec=0.811 alertas=64 (27s)
+[67/126 | 00:24:27] V-detector supervisionado k=10 N=2000  r=0.0126 r_s=0.0251 | MCC=0.730 prec=0.882 rec=0.608 alertas=51 (41s)
+[68/126 | 00:25:08] V-detector legitimo       k=10 N=2000  r=0.0126 r_s=0.0251 | MCC=0.779 prec=0.729 rec=0.838 alertas=85 (27s)
+[69/126 | 00:25:34] V-detector supervisionado k=10 N=2000  r=0.0126 r_s=0.0528 | MCC=0.841 prec=0.906 rec=0.784 alertas=64 (42s)
+[70/126 | 00:26:17] V-detector legitimo       k=10 N=2000  r=0.0126 r_s=0.0528 | MCC=0.865 prec=0.910 rec=0.824 alertas=67 (27s)
+[71/126 | 00:26:43] V-detector supervisionado k=10 N=2000  r=0.0126 r_s=0.1028 | MCC=0.825 prec=0.903 rec=0.757 alertas=62 (43s)
+[72/126 | 00:27:26] V-detector legitimo       k=10 N=2000  r=0.0126 r_s=0.1028 | MCC=0.829 prec=0.964 rec=0.716 alertas=55 (27s)
+[73/126 | 00:27:53] default-NSA supervisionado k=5  N=4000  r=0.0433 | MCC=0.306 prec=1.000 rec=0.095 alertas=7 (84s)
+[74/126 | 00:29:17] default-NSA legitimo       k=5  N=4000  r=0.0433 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (53s)
+[75/126 | 00:30:10] default-NSA supervisionado k=5  N=4000  r=0.1299 | MCC=0.751 prec=1.000 rec=0.568 alertas=42 (84s)
+[76/126 | 00:31:33] default-NSA legitimo       k=5  N=4000  r=0.1299 | MCC=0.637 prec=0.917 rec=0.446 alertas=36 (51s)
+[77/126 | 00:32:24] default-NSA supervisionado k=5  N=4000  r=0.2597 | MCC=0.907 prec=0.984 rec=0.838 alertas=63 (78s)
+[78/126 | 00:33:42] default-NSA legitimo       k=5  N=4000  r=0.2597 | MCC=0.834 prec=0.847 rec=0.824 alertas=72 (52s)
+[79/126 | 00:34:34] V-detector supervisionado k=5  N=4000  r=0.0040 r_s=0.0079 | MCC=0.591 prec=0.964 rec=0.365 alertas=28 (66s)
+[80/126 | 00:35:40] V-detector legitimo       k=5  N=4000  r=0.0040 r_s=0.0079 | MCC=0.729 prec=0.630 rec=0.851 alertas=100 (51s)
+[81/126 | 00:36:31] V-detector supervisionado k=5  N=4000  r=0.0040 r_s=0.0171 | MCC=0.695 prec=1.000 rec=0.486 alertas=36 (71s)
+[82/126 | 00:37:43] V-detector legitimo       k=5  N=4000  r=0.0040 r_s=0.0171 | MCC=0.801 prec=0.759 rec=0.851 alertas=83 (51s)
+[83/126 | 00:38:34] V-detector supervisionado k=5  N=4000  r=0.0040 r_s=0.0433 | MCC=0.861 prec=1.000 rec=0.743 alertas=55 (80s)
+[84/126 | 00:39:54] V-detector legitimo       k=5  N=4000  r=0.0040 r_s=0.0433 | MCC=0.879 prec=0.925 rec=0.838 alertas=67 (53s)
+[85/126 | 00:40:47] default-NSA supervisionado k=8  N=4000  r=0.0726 | MCC=-0.518 prec=0.009 rec=0.716 alertas=5978 (83s)
+[86/126 | 00:42:10] default-NSA legitimo       k=8  N=4000  r=0.0726 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (51s)
+[87/126 | 00:43:01] default-NSA supervisionado k=8  N=4000  r=0.2177 | MCC=-0.603 prec=0.007 rec=0.527 alertas=5955 (82s)
+[88/126 | 00:44:23] default-NSA legitimo       k=8  N=4000  r=0.2177 | MCC=0.163 prec=1.000 rec=0.027 alertas=2 (52s)
+[89/126 | 00:45:15] default-NSA supervisionado k=8  N=4000  r=0.4354 | MCC=0.049 prec=0.015 rec=0.973 alertas=4772 (83s)
+[90/126 | 00:46:37] default-NSA legitimo       k=8  N=4000  r=0.4354 | MCC=0.900 prec=0.969 rec=0.838 alertas=64 (53s)
+[91/126 | 00:47:30] V-detector supervisionado k=8  N=4000  r=0.0087 r_s=0.0174 | MCC=0.025 prec=0.014 rec=0.811 alertas=4242 (77s)
+[92/126 | 00:48:46] V-detector legitimo       k=8  N=4000  r=0.0087 r_s=0.0174 | MCC=0.806 prec=0.768 rec=0.851 alertas=82 (51s)
+[93/126 | 00:49:38] V-detector supervisionado k=8  N=4000  r=0.0087 r_s=0.0353 | MCC=-0.008 prec=0.012 rec=0.851 alertas=5252 (80s)
+[94/126 | 00:50:57] V-detector legitimo       k=8  N=4000  r=0.0087 r_s=0.0353 | MCC=0.846 prec=0.871 rec=0.824 alertas=70 (51s)
+[95/126 | 00:51:49] V-detector supervisionado k=8  N=4000  r=0.0087 r_s=0.0726 | MCC=-0.023 prec=0.012 rec=0.946 alertas=5860 (82s)
+[96/126 | 00:53:11] V-detector legitimo       k=8  N=4000  r=0.0087 r_s=0.0726 | MCC=0.821 prec=0.946 rec=0.716 alertas=56 (52s)
+[97/126 | 00:54:02] default-NSA supervisionado k=10 N=4000  r=0.1028 | MCC=-0.046 prec=0.000 rec=0.000 alertas=868 (84s)
+[98/126 | 00:55:26] default-NSA legitimo       k=10 N=4000  r=0.1028 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (52s)
+[99/126 | 00:56:18] default-NSA supervisionado k=10 N=4000  r=0.3083 | MCC=0.002 prec=0.014 rec=0.041 alertas=219 (82s)
+[100/126 | 00:57:40] default-NSA legitimo       k=10 N=4000  r=0.3083 | MCC=0.163 prec=1.000 rec=0.027 alertas=2 (53s)
+[101/126 | 00:58:33] default-NSA supervisionado k=10 N=4000  r=0.6167 | MCC=0.024 prec=0.013 rec=0.986 alertas=5603 (83s)
+[102/126 | 00:59:55] default-NSA legitimo       k=10 N=4000  r=0.6167 | MCC=0.865 prec=0.910 rec=0.824 alertas=67 (53s)
+[103/126 | 01:00:49] V-detector supervisionado k=10 N=4000  r=0.0126 r_s=0.0251 | MCC=0.163 prec=0.084 rec=0.405 alertas=358 (78s)
+[104/126 | 01:02:07] V-detector legitimo       k=10 N=4000  r=0.0126 r_s=0.0251 | MCC=0.748 prec=0.674 rec=0.838 alertas=92 (52s)
+[105/126 | 01:02:59] V-detector supervisionado k=10 N=4000  r=0.0126 r_s=0.0528 | MCC=0.190 prec=0.070 rec=0.662 alertas=702 (82s)
+[106/126 | 01:04:21] V-detector legitimo       k=10 N=4000  r=0.0126 r_s=0.0528 | MCC=0.860 prec=0.886 rec=0.838 alertas=70 (52s)
+[107/126 | 01:05:12] V-detector supervisionado k=10 N=4000  r=0.0126 r_s=0.1028 | MCC=0.188 prec=0.062 rec=0.743 alertas=885 (83s)
+[108/126 | 01:06:36] V-detector legitimo       k=10 N=4000  r=0.0126 r_s=0.1028 | MCC=0.845 prec=0.965 rec=0.743 alertas=57 (51s)
+[109/126 | 01:07:27] default-NSA supervisionado k=5  N=8000  r=0.0433 | MCC=0.343 prec=0.636 rec=0.189 alertas=22 (165s)
+[110/126 | 01:10:12] default-NSA legitimo       k=5  N=8000  r=0.0433 | MCC=-0.001 prec=0.000 rec=0.000 alertas=1 (105s)
+[111/126 | 01:11:57] default-NSA supervisionado k=5  N=8000  r=0.1299 | MCC=0.822 prec=0.931 rec=0.730 alertas=58 (160s)
+[112/126 | 01:14:37] default-NSA legitimo       k=5  N=8000  r=0.1299 | MCC=0.800 prec=0.898 rec=0.716 alertas=59 (104s)
+[113/126 | 01:16:21] default-NSA supervisionado k=5  N=8000  r=0.2597 | MCC=0.899 prec=0.984 rec=0.824 alertas=62 (152s)
+[114/126 | 01:18:52] default-NSA legitimo       k=5  N=8000  r=0.2597 | MCC=0.842 prec=0.849 rec=0.838 alertas=73 (104s)
+[115/126 | 01:20:36] default-NSA supervisionado k=8  N=8000  r=0.0726 | MCC=0.413 prec=0.435 rec=0.405 alertas=69 (170s)
+[116/126 | 01:23:26] default-NSA legitimo       k=8  N=8000  r=0.0726 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (104s)
+[117/126 | 01:25:10] default-NSA supervisionado k=8  N=8000  r=0.2177 | MCC=0.659 prec=0.900 rec=0.486 alertas=40 (166s)
+[118/126 | 01:27:56] default-NSA legitimo       k=8  N=8000  r=0.2177 | MCC=0.173 prec=0.750 rec=0.041 alertas=4 (103s)
+[119/126 | 01:29:39] default-NSA supervisionado k=8  N=8000  r=0.4354 | MCC=0.861 prec=0.875 rec=0.851 alertas=72 (159s)
+[120/126 | 01:32:18] default-NSA legitimo       k=8  N=8000  r=0.4354 | MCC=0.874 prec=0.900 rec=0.851 alertas=70 (104s)
+[121/126 | 01:34:02] default-NSA supervisionado k=10 N=8000  r=0.1028 | MCC=0.041 prec=0.015 rec=0.919 alertas=4577 (168s)
+[122/126 | 01:36:51] default-NSA legitimo       k=10 N=8000  r=0.1028 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (105s)
+[123/126 | 01:38:36] default-NSA supervisionado k=10 N=8000  r=0.3083 | MCC=0.290 prec=0.114 rec=0.838 alertas=546 (166s)
+[124/126 | 01:41:21] default-NSA legitimo       k=10 N=8000  r=0.3083 | MCC=0.163 prec=1.000 rec=0.027 alertas=2 (105s)
+[125/126 | 01:43:06] default-NSA supervisionado k=10 N=8000  r=0.6167 | MCC=0.123 prec=0.029 rec=0.932 alertas=2373 (160s)
+[126/126 | 01:45:46] default-NSA legitimo       k=10 N=8000  r=0.6167 | MCC=0.817 prec=0.813 rec=0.824 alertas=75 (106s)
+
+======================================================================
+MELHORES CONFIGURAÇÕES (recall com precision >= 0.3; senão MCC)
+O teste é avaliado uma única vez, com o modelo treinado só no fit.
+======================================================================
+
+##### baseline: k=10, limiar=0.0813
+  VALIDAÇÃO: MCC=0.5210 precision=0.3143 recall=0.8919
+  Confusion Matrix:
+[[5782  144]
+ [   8   66]]
+  TESTE: MCC=0.5380 precision=0.3413 recall=0.8731
+  Confusion Matrix:
+[[15471   332]
+ [   25   172]]
+  PR-AUC real: validação=0.8447 | teste=0.8261
+
+##### default-NSA/supervisionado: k=10, N=2000, r=0.6167 (reavaliação em 92s)
+  VALIDAÇÃO: MCC=0.6760 precision=0.5197 recall=0.8919
+  Confusion Matrix:
+[[5865   61]
+ [   8   66]]
+  TESTE: MCC=0.6718 precision=0.5244 recall=0.8731
+  Confusion Matrix:
+[[15647   156]
+ [   25   172]]
+  BASELINE no mesmo ponto (curva do teste, k=10):
+    com precision >= 0.524: recall 0.848 (RNSA: 0.873)
+    com recall >= 0.873: precision 0.363 (RNSA: 0.524)
+    (o baseline escolhe o ponto olhando o teste, então é levemente favorável a ele)
+
+##### default-NSA/legitimo: k=8, N=8000, r=0.4354 (reavaliação em 204s)
+  VALIDAÇÃO: MCC=0.8738 precision=0.9000 recall=0.8514
+  Confusion Matrix:
+[[5919    7]
+ [  11   63]]
+  TESTE: MCC=0.8662 precision=0.8883 recall=0.8477
+  Confusion Matrix:
+[[15782    21]
+ [   30   167]]
+  BASELINE no mesmo ponto (curva do teste, k=8):
+    com precision >= 0.888: recall 0.797 (RNSA: 0.848)
+    com recall >= 0.848: precision 0.517 (RNSA: 0.888)
+    (o baseline escolhe o ponto olhando o teste, então é levemente favorável a ele)
+
+##### V-detector/supervisionado: k=10, N=1000, r=0.0126, r_s=0.0528 (reavaliação em 47s)
+  VALIDAÇÃO: MCC=0.8919 precision=0.9836 recall=0.8108
+  Confusion Matrix:
+[[5925    1]
+ [  14   60]]
+  TESTE: MCC=0.8385 precision=0.9860 recall=0.7157
+  Confusion Matrix:
+[[15801     2]
+ [   56   141]]
+  BASELINE no mesmo ponto (curva do teste, k=10):
+    com precision >= 0.986: recall 0.381 (RNSA: 0.716)
+    com recall >= 0.716: precision 0.935 (RNSA: 0.986)
+    (o baseline escolhe o ponto olhando o teste, então é levemente favorável a ele)
+
+##### V-detector/legitimo: k=5, N=500, r=0.0040, r_s=0.0079 (reavaliação em 13s)
+  VALIDAÇÃO: MCC=0.8437 precision=0.8400 recall=0.8514
+  Confusion Matrix:
+[[5914   12]
+ [  11   63]]
+  TESTE: MCC=0.8458 precision=0.8632 recall=0.8325
+  Confusion Matrix:
+[[15777    26]
+ [   33   164]]
+  BASELINE no mesmo ponto (curva do teste, k=5):
+    com precision >= 0.863: recall 0.807 (RNSA: 0.832)
+    com recall >= 0.832: precision 0.596 (RNSA: 0.863)
+    (o baseline escolhe o ponto olhando o teste, então é levemente favorável a ele)
+
+======================================================================
+RESUMO (teste)
+======================================================================
+método                         k   prec    rec    MCC  recall do baseline na mesma prec
+baseline                      10  0.341  0.873  0.538  -
+default-NSA/supervisionado    10  0.524  0.873  0.672  0.848
+default-NSA/legitimo           8  0.888  0.848  0.866  0.797
+V-detector/supervisionado     10  0.986  0.716  0.838  0.381
+V-detector/legitimo            5  0.863  0.832  0.846  0.807
+
+Tempo da busca: 01:47:32 | tempo total: 01:53:27
