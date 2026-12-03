@@ -1,0 +1,116 @@
+Features: 30 | PREPROCESSAR=False
+Prevalência de fraude na validação: 0.0123 (74 de 6000). É a precision do modelo 'tudo é fraude'.
+
+================================================================
+FEATURES: 30 (todas)
+  distância legítimo p50/p90/p99: [0.113 0.2   0.342]
+  distância fraude   p10/p50/p90: [0.207 0.474 0.732]
+  BASELINE: PR-AUC real=0.6316 | melhor limiar=0.278 -> precision=0.318 recall=0.838 MCC=0.508
+  r testados: [0.113, 0.2, 0.342] | N testados: [500, 1000, 2000]
+
+  supervisionado  N=500   r=0.113 | MCC=0.114 prec=0.500 rec=0.027 alertas=4 (11s)
+  legitimo        N=500   r=0.113 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=500   r=0.200 | MCC=0.114 prec=0.500 rec=0.027 alertas=4 (11s)
+  legitimo        N=500   r=0.200 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=500   r=0.342 | MCC=0.114 prec=0.500 rec=0.027 alertas=4 (11s)
+  legitimo        N=500   r=0.342 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=1000  r=0.113 | MCC=-0.154 prec=0.012 rec=0.959 alertas=5995 (21s)
+  legitimo        N=1000  r=0.113 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (13s)
+  supervisionado  N=1000  r=0.200 | MCC=-0.154 prec=0.012 rec=0.959 alertas=5995 (21s)
+  legitimo        N=1000  r=0.200 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (14s)
+  supervisionado  N=1000  r=0.342 | MCC=-0.154 prec=0.012 rec=0.959 alertas=5995 (22s)
+  legitimo        N=1000  r=0.342 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (14s)
+  supervisionado  N=2000  r=0.113 | MCC=-0.454 prec=0.009 rec=0.757 alertas=5979 (43s)
+  legitimo        N=2000  r=0.113 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+  supervisionado  N=2000  r=0.200 | MCC=-0.454 prec=0.009 rec=0.757 alertas=5979 (42s)
+  legitimo        N=2000  r=0.200 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+  supervisionado  N=2000  r=0.342 | MCC=-0.454 prec=0.009 rec=0.757 alertas=5979 (43s)
+  legitimo        N=2000  r=0.342 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+
+================================================================
+FEATURES: 10 (top 10)
+  usadas: ['V3', 'V4', 'V7', 'V10', 'V11', 'V12', 'V14', 'V16', 'V17', 'V18']
+  distância legítimo p50/p90/p99: [0.025 0.053 0.103]
+  distância fraude   p10/p50/p90: [0.08  0.274 0.423]
+  BASELINE: PR-AUC real=0.8447 | melhor limiar=0.081 -> precision=0.314 recall=0.892 MCC=0.521
+  r testados: [0.025, 0.053, 0.103] | N testados: [500, 1000, 2000]
+
+  supervisionado  N=500   r=0.025 | MCC=0.401 prec=1.000 rec=0.162 alertas=12 (10s)
+  legitimo        N=500   r=0.025 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=500   r=0.053 | MCC=0.401 prec=1.000 rec=0.162 alertas=12 (11s)
+  legitimo        N=500   r=0.053 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=500   r=0.103 | MCC=0.401 prec=1.000 rec=0.162 alertas=12 (10s)
+  legitimo        N=500   r=0.103 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (7s)
+  supervisionado  N=1000  r=0.025 | MCC=0.463 prec=1.000 rec=0.216 alertas=16 (21s)
+  legitimo        N=1000  r=0.025 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (13s)
+  supervisionado  N=1000  r=0.053 | MCC=0.463 prec=1.000 rec=0.216 alertas=16 (21s)
+  legitimo        N=1000  r=0.053 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (13s)
+  supervisionado  N=1000  r=0.103 | MCC=0.463 prec=1.000 rec=0.216 alertas=16 (21s)
+  legitimo        N=1000  r=0.103 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (13s)
+  supervisionado  N=2000  r=0.025 | MCC=0.512 prec=0.730 rec=0.365 alertas=37 (43s)
+  legitimo        N=2000  r=0.025 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (26s)
+  supervisionado  N=2000  r=0.053 | MCC=0.512 prec=0.730 rec=0.365 alertas=37 (42s)
+  legitimo        N=2000  r=0.053 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (27s)
+  supervisionado  N=2000  r=0.103 | MCC=0.512 prec=0.730 rec=0.365 alertas=37 (42s)
+  legitimo        N=2000  r=0.103 | MCC=0.000 prec=0.000 rec=0.000 alertas=0 (26s)
+
+================================================================
+MELHORES CONFIGURAÇÕES (recall com precision >= 0.3; senão MCC)
+O teste é avaliado uma única vez, com o modelo treinado só no fit.
+================================================================
+
+##### baseline: k=10, limiar=0.081
+  PR-AUC real: validação=0.8447 | teste=0.8261
+
+VALIDAÇÃO
+  MCC: 0.5210
+  Precision: 0.3143
+  Recall: 0.8919
+  Confusion Matrix:
+[[5782  144]
+ [   8   66]]
+
+TESTE
+  MCC: 0.5380
+  Precision: 0.3413
+  Recall: 0.8731
+  Confusion Matrix:
+[[15471   332]
+ [   25   172]]
+
+##### supervisionado: k=10, N=2000, r=0.025
+
+VALIDAÇÃO
+  MCC: 0.5120
+  Precision: 0.7297
+  Recall: 0.3649
+  Confusion Matrix:
+[[5916   10]
+ [  47   27]]
+
+TESTE
+  MCC: 0.5312
+  Precision: 0.7826
+  Recall: 0.3655
+  Confusion Matrix:
+[[15783    20]
+ [  125    72]]
+
+##### legitimo: k=None, N=500, r=0.113
+  (nenhuma configuração atingiu precision >= 0.3)
+
+VALIDAÇÃO
+  MCC: 0.0000
+  Precision: 0.0000
+  Recall: 0.0000
+  Confusion Matrix:
+[[5926    0]
+ [  74    0]]
+
+TESTE
+  MCC: 0.0000
+  Precision: 0.0000
+  Recall: 0.0000
+  Confusion Matrix:
+[[15803     0]
+ [  197     0]]
