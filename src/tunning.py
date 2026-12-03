@@ -10,6 +10,9 @@ from aisp.nsa import RNSA
 # Pré-processamento
 from sklearn.preprocessing import MinMaxScaler
 
+# Auxilio
+from sklearn.neighbors import NearestNeighbors
+
 # Métricas
 from sklearn.metrics import (
     confusion_matrix,
@@ -81,6 +84,12 @@ def main():
     # Só os dados legítimos, para o RNSA de classe única
     X_fit_legit = X_fit_norm[y_fit == 0]
 
+		nn = NearestNeighbors(n_neighbors=1).fit(X_fit_legit)
+		d_leg = nn.kneighbors(X_val_norm[y_val == 0])[0].ravel()
+		d_fra = nn.kneighbors(X_val_norm[y_val == 1])[0].ravel()
+		print("legit  p50/p90/p99:", np.percentile(d_leg, [50, 90, 99]))
+		print("fraude p10/p50/p90:", np.percentile(d_fra, [10, 50, 90]))
+				
     # ---------------------------------
     # Hiperparâmetros
     # ----------------------------------
