@@ -1,0 +1,42 @@
+
+Testando N=100, r=0.01
+Supervisionado - MCC: -0.0062
+Legitimo - MCC: 0.0000
+
+Testando N=100, r=0.02
+Supervisionado - MCC: -0.0062
+Legitimo - MCC: 0.0000
+
+Testando N=100, r=0.05
+Supervisionado - MCC: -0.0062
+Legitimo - MCC: 0.0000
+
+Testando N=300, r=0.01
+Supervisionado - MCC: 0.3270
+Legitimo - MCC: 0.0000
+
+Testando N=300, r=0.02
+Supervisionado - MCC: 0.3270
+Legitimo - MCC: 0.0000
+
+Testando N=300, r=0.05
+Supervisionado - MCC: 0.3270
+Legitimo - MCC: 0.0000
+
+Testando N=500, r=0.01
+Supervisionado - MCC: 0.1141
+Legitimo - MCC: 0.0000
+
+Testando N=500, r=0.02
+Supervisionado - MCC: 0.1141
+Legitimo - MCC: 0.0000
+
+Testando N=500, r=0.05
+Supervisionado - MCC: 0.1141
+Legitimo - MCC: 0.0000
+
+====================================
+MELHORES HIPERPARÂMETROS
+====================================
+Supervisionado: {'N': 300, 'r': 0.01, 'MCC': 0.3269821573364464}
+Somente legítimas: {'N': 100, 'r': 0.01, 'MCC': 0.0}
