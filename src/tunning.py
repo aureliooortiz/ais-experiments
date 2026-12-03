@@ -89,7 +89,7 @@ def main():
     d_fra = nn.kneighbors(X_val_norm[y_val == 1])[0].ravel()
     print("legit  p50/p90/p99:", np.percentile(d_leg, [50, 90, 99]))
     print("fraude p10/p50/p90:", np.percentile(d_fra, [10, 50, 90]))
-		'''		
+    '''		
     # ---------------------------------
     # Hiperparâmetros
     # ----------------------------------
@@ -149,7 +149,7 @@ def main():
         print(f"Recall: {b['recall']:.4f}")
         print("Confusion Matrix:")
         print(b["confusion_matrix"])
-		'''
+   '''
 		
 if __name__ == "__main__":
     main()
